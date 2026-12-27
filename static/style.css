@@ -82,10 +82,13 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
   padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .dbody { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .dbody table td:last-child { overflow-wrap: anywhere; }
-form { display: grid; gap: 12px; }
+.steps { margin: 8px 0 12px; padding-left: 1.3em; }
+details .field { margin-top: 12px; }
+textarea { resize: vertical; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .fields label, .field { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); align-content: end; }
-input:not([type=checkbox]), select { font: inherit; font-size: 1rem; width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px;
+input:not([type=checkbox]), select, textarea { font: inherit; font-size: 1rem; width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 
 .chart { position: relative; background: var(--surface); border-radius: 12px; padding: 48px 12px 12px; }
@@ -94,6 +97,5 @@ input:not([type=checkbox]), select { font: inherit; font-size: 1rem; width: 100%
 .tip { position: absolute; top: 8px; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 10px; border-radius: 6px;
   font-size: .8125rem; line-height: 1.35; white-space: nowrap; }
 .tip strong { display: block; font-size: .9375rem; }
-#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px;
-  border-radius: 8px; background: var(--ink); color: var(--bg); z-index: 20; }
-#toast:empty { display: none; }
+#toast { position: fixed; inset: auto auto 20px 50%; margin: 0; border: 0; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px;
+  border-radius: 8px; background: var(--ink); color: var(--bg); }

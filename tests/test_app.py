@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import app
 import fetchers
+import importer
 import rules
 from store import Store, money, now
 
@@ -187,6 +188,114 @@ class Pages(unittest.TestCase):
             self.assertIsNone(fetchers.shop_for(bad))
 
 
+PASTED = """91mobiles
+Home
+vivo T9 Pro Price in India
+₹12,345
+RAM\t8 GB
+Similar phones\t6 GB\t12 GB
+AnTuTu Score
+1,167,242
+Chipset
+Qualcomm Snapdragon 7s Gen 4 SM7635-AC
+RAM Type: LPDDR4X
+Internal Memory 256 GB
+Storage Type\tUFS 3.1
+Capacity\t9020 mAh
+Type\tLi-ion
+Quick Charging\tYes, Fast, 90W
+Display Type\tAMOLED (Flat)
+Primary Camera\t50 MP f/1.79, Wide Angle, Sony IMX882, OIS
+Operating System\tAndroid v16
+Wi-Fi\tYes, Wi-Fi 6 (802.11 a/b/g/n/ac/ax), MIMO
+Bluetooth\tYes, v5.2
+Water Resistance\tYes, IP68, IP69
+NFC\tNo
+RAM\t12 GB
+"""
+
+
+class Import(unittest.TestCase):
+    URL91 = "https://www.91mobiles.com/vivo-t9-pro-price-in-india"
+
+    def setUp(self):
+        self.s = Store(":memory:")
+        self.addCleanup(self.s.close)
+        self.api = app.Api(self.s, app.Checker(self.s, pause=0))
+        self.addCleanup(setattr, fetchers, "fetch", fetchers.fetch)
+
+    def serve(self, page, url=None):
+        fetchers.fetch = lambda u: (url or u, page)
+
+    def flipkart(self, title="vivo T9 Pro 5G (Black, 256 GB) (8 GB RAM)", ram="8 GB", price=40000):
+        cell = lambda k, v: '"label_1":{"value":{"text":["%s"]}},"label_0":{"value":{"text":"%s"}}' % (v, k)
+        self.serve(f'<title>{title}</title><script type="application/ld+json">{{"@type":"Product","name":"{title}","offers":{{"price":{price},"availability":"InStock"}}}}</script>'
+                   + cell("RAM", ram) + cell("Internal Storage", "256 GB") + cell("RAM Type", "LPDDR4X") + cell("Wi-Fi Version", "Wi-Fi 6"))
+        return self.api.import_page({"url": "Look at this https://www.flipkart.com/vivo-t9/p/itm1?pid=MOB1&lid=2"})
+
+    def test_pasted_text(self):
+        s = importer.read_text(PASTED, self.URL91)
+        self.assertEqual(s["name"], "vivo T9 Pro")
+        self.assertEqual(s["specs"], {"antutu": 1167242, "processor": "Snapdragon 7s Gen 4", "ram_gb": 8, "ram_type": "LPDDR4X", "storage_gb": 256,
+                         "storage_type": "UFS 3.1", "battery_mah": 9020, "battery_type": "Lithium-ion", "charging_w": 90, "display_type": "AMOLED",
+                         "display_shape": "Flat", "main_sensor": "Sony IMX882", "ois": True, "android": 16, "ip": "IP68 / IP69", "wifi": 6, "bluetooth": "5.2", "nfc": False})
+        self.assertIsNone(s["price"])
+
+    def test_unclear_values_are_left_out(self):
+        got = importer.specs_from_pairs([("RAM", "8 GB / 12 GB"), ("Primary Camera", "50 MP + 8 MP Sony IMX355"), ("OS", "Android v15"),
+                                         ("Wi-Fi", "Yes"), ("Display", "6.83 inches"), ("OIS", "Depends"), ("AnTuTu", "N/A")])
+        self.assertEqual(got, {})
+
+    def test_flipkart_link(self):
+        out = self.flipkart()
+        p = self.s.view(out["id"])
+        self.assertEqual((p["name"], p["price"], p["in_stock"], p["verdict"]), ("vivo T9 Pro", 40000, True, "check"))
+        self.assertEqual(p["offers"][0]["url"], "https://www.flipkart.com/vivo-t9/p/itm1?pid=MOB1")
+        self.assertEqual(self.flipkart()["is_new"], False)
+        self.assertEqual(len(self.s.view(out["id"])["offers"]), 1)
+
+    def test_other_variant_gets_its_own_entry(self):
+        self.flipkart()
+        out = self.flipkart("vivo T9 Pro 5G (Black, 256 GB) (12 GB RAM)", "12 GB", 50000)
+        self.assertEqual(out["name"], "vivo T9 Pro (12 GB / 256 GB)")
+        self.assertEqual(self.s.view("vivo-t9-pro")["price"], 40000)
+
+    def test_existing_specs_win_and_differences_are_reported(self):
+        self.serve(PASTED)
+        out = self.api.import_page({"text": PASTED.replace("T9", "T5").replace("Flat", "Curved"), "url": "https://www.91mobiles.com/vivo-t5-pro-price-in-india"})
+        self.assertEqual((out["id"], out["is_new"], out["differs"]), ("vivo-t5-pro", False, ["display_shape"]))
+        self.assertEqual(self.s.view("vivo-t5-pro")["specs"]["display_shape"]["value"], "Flat")
+
+    def test_one_alert_per_import(self):
+        self.api.import_page({"text": PASTED + "OS Updates\t3 years", "url": self.URL91})
+        self.flipkart()
+        self.assertEqual([a["kind"] for a in self.s.q("SELECT kind FROM alerts")], ["match"])
+
+    def test_refused_site_asks_for_text(self):
+        def refuse(url):
+            raise fetchers.FetchError("The site refused the request (HTTP 403)")
+        fetchers.fetch = refuse
+        before = len(self.s.views())
+        self.assertIn("403", self.api.import_page({"url": self.URL91})["blocked"])
+        self.assertEqual(len(self.s.views()), before)
+
+    def test_bad_imports(self):
+        for data in ({}, {"url": "https://example.com/x"}, {"text": "hello"}, {"text": PASTED.replace("vivo", "Redmi")},
+                     {"text": "nothing useful", "name": "vivo X"}):
+            with self.assertRaises(app.BadRequest):
+                self.api.import_page(data)
+
+    def test_91mobiles_is_not_polled(self):
+        self.assertFalse(app.Checker(self.s).due({"shop": "91mobiles", "tried_at": None, "checked_at": None}, True))
+
+    def test_links_stay_on_known_sites(self):
+        self.assertEqual(importer.clean_link("https://www.amazon.in/Some-Phone/dp/B0GRB3FBBB?tag=x"), "https://www.amazon.in/dp/B0GRB3FBBB")
+        self.assertIsNone(importer.clean_link("https://www.amazon.in/s?k=vivo"))
+        self.assertIsNotNone(importer.find_link("Phone https://amzn.in/d/abc123"))
+        with self.assertRaises(fetchers.FetchError):
+            fetchers._StayOnKnownSites().redirect_request(None, None, 302, "", {}, "http://127.0.0.1:5000/")
+
+
 class Server(unittest.TestCase):
     def setUp(self):
         s = Store(":memory:")
@@ -213,6 +322,10 @@ class Server(unittest.TestCase):
         self.assertEqual(self.call("/../app.py")[0], 404)
         self.assertEqual(self.call("/api/state", Host="evil.com")[0], 403)
         self.assertEqual(self.call("/api/seen", {}, **{"Content-Type": "text/plain"})[0], 415)
+
+    def test_import_accepts_a_long_page(self):
+        code, body = self.call("/api/import", {"text": PASTED + "filler line\n" * 20000})
+        self.assertEqual((code, json.loads(body)["id"]), (200, "vivo-t9-pro"))
 
     def test_add_edit_offer(self):
         self.assertEqual(self.call("/api/add", {"name": "Poco F9"})[0], 400)

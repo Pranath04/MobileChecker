@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 import fetchers
+import importer
 import rules
 from store import ROOT, Store, now, parse_time
 
@@ -31,6 +32,9 @@ SPEC_TYPES = {
     "main_sensor": str, "ois": bool, "android": int, "os_updates": int, "ip": str, "wifi": int, "bluetooth": str,
     "glass": str, "body": str, "front_sensor": str, "nfc": bool, "front_af": bool,
 }
+
+
+MAX_IMPORT = 600_000  # characters of pasted page text
 
 
 class BadRequest(Exception):
@@ -64,6 +68,8 @@ class Checker:
 
     def due(self, offer, watched):
         hours = CONFIG["sale_check_hours"] if watched and active_sale() else CONFIG["normal_check_hours"]
+        if offer["shop"] == "91mobiles":
+            return False  # it refuses automatic visits, so only try when a person asks
         last = offer["tried_at"] or offer["checked_at"]
         # Seed dates have no time of day, so they always count as due.
         return not last or "T" not in last or parse_time(last) < now() - timedelta(hours=hours)
@@ -179,6 +185,11 @@ class Checker:
             time.sleep(600)
 
 
+def same_text(value):
+    """So 'Snapdragon 8s Gen4' and 'Snapdragon 8s Gen 4' count as the same."""
+    return re.sub(r"[\s-]", "", str(value)).lower()
+
+
 def clean_text(value, name, limit=120, required=False):
     if value is None and not required:
         return None
@@ -253,6 +264,97 @@ class Api:
                                "launch": {"date": None, "confirmed": False, "price_low": None, "price_high": None, "source": None} if lst == "upcoming" else None})
         return {"id": pid}
 
+    def import_page(self, data):
+        """Add a phone from a shop link, or from page text pasted when the site refuses us."""
+        pasted = clean_text(data.get("text"), "Page text", MAX_IMPORT)
+        given = clean_text(data.get("name"), "Name", 80)
+        shared = clean_text(data.get("url"), "Link", 3000)
+        url = importer.find_link(shared)
+        if shared and not url:
+            raise BadRequest("No Amazon.in, Flipkart or 91mobiles link found in that")
+        if pasted:
+            got = importer.read_text(pasted, url)
+        elif url:
+            try:
+                got = importer.read_link(url)
+            except fetchers.FetchError as e:
+                return {"blocked": str(e)}
+        else:
+            raise BadRequest("Paste a link first")
+        name = given or got["name"]
+        if not name:
+            if not pasted:
+                return {"blocked": "The phone's name could not be read"}
+            raise BadRequest("The phone's name could not be read. Type it in and try again")
+        name = fetchers.tidy_name(name)
+        brand = name.split()[0]
+        reason = rules.EXCLUDED_BRANDS.get(brand.lower())
+        if reason:
+            raise BadRequest(f"{name} was not added: {brand} is on your excluded brands list ({reason.lower()})")
+        if pasted and not got["specs"]:
+            raise BadRequest("No specs found in that text. Copy the whole page, including its specifications")
+
+        source = got["url"] or "Pasted page text"
+        pid, is_new = self.place(name, brand, got["specs"])
+        before = self.store.view(pid)
+        old = {k: v["value"] for k, v in before["specs"].items()}
+        self.store.fill_specs(pid, got["specs"], source)
+        extra = self.fill_from_search(pid, name)
+        if got["url"] and not self.store.q("SELECT 1 FROM offers WHERE phone_id=? AND url=?", pid, got["url"]):
+            self.store.x("INSERT INTO offers(phone_id,shop,url) VALUES(?,?,?)", pid, got["shop"], got["url"])
+        after = self.store.view(pid)
+        # A price counts only for the exact variant the rules are checked against.
+        same = all((after["specs"].get(k) or {}).get("value") == got["specs"].get(k) is not None for k in ("ram_gb", "storage_gb"))
+        alerts = []
+        if got["price"] or got["in_stock"] is not None:
+            offer = self.store.q("SELECT id FROM offers WHERE phone_id=? AND url=?", pid, got["url"])[0]["id"]
+            if same:
+                alerts = self.store.record_price(offer, got["price"], got["in_stock"])
+            else:
+                self.store.x("UPDATE offers SET error=? WHERE id=?", "The page does not say which RAM and storage the price is for", offer)
+        notify(alerts or self.store.compare(before))
+        now_specs = self.store.raw(pid)["specs"]
+        return {"id": pid, "name": self.store.raw(pid)["name"], "is_new": is_new, "read": len(got["specs"]), "extra": extra,
+                "added": len(set(now_specs) - set(old)),
+                "differs": sorted(k for k, v in got["specs"].items() if k in old and same_text(old[k]) != same_text(v)
+                                  and (k, v) != ("battery_type", "Lithium-ion"))}  # shops use that for silicon-carbon too
+
+    def place(self, name, brand, specs):
+        """(id, is new): the tracked phone this page belongs to, or a new one. Other variants get their own entry."""
+        key = fetchers.family(name)
+        variant = [specs.get("ram_gb"), specs.get("storage_gb")]
+        same = [p for p in self.store.q("SELECT id,name FROM phones") if fetchers.family(p["name"]) == key]
+        for p in same:
+            own = [(self.store.raw(p["id"])["specs"].get(k) or {}).get("value") for k in ("ram_gb", "storage_gb")]
+            if all(a is None or b is None or a == b for a, b in zip(own, variant)):
+                return p["id"], False
+        if same:
+            name = f"{name} ({' / '.join(f'{n} GB' if n else 'not confirmed' for n in variant)})"
+        pid = slug(name)
+        if not pid:
+            raise BadRequest("The name needs letters or numbers")
+        self.store.save_phone({"id": pid, "name": name, "brand": brand, "list": "track"})
+        return pid, True
+
+    def fill_from_search(self, pid, name):
+        """Shop pages leave out most specs. If the search already knows this phone, use its Smartprix page for the gaps."""
+        key = fetchers.family(name)
+        known = self.store.q("SELECT url FROM finds WHERE key=? AND kind IN ('rejected','upcoming')", key)
+        self.store.x("DELETE FROM finds WHERE key=?", key)
+        if not known or fetchers.shop_for(known[0]["url"]) != "Smartprix":
+            return 0
+        try:
+            found = fetchers.read_candidate(known[0]["url"])
+        except fetchers.FetchError:
+            return 0
+        have = self.store.raw(pid)["specs"]
+        specs = found["specs"]
+        if any((have.get(k) or {}).get("value") != specs.get(k) for k in ("ram_gb", "storage_gb")):
+            # Another variant: its RAM, storage and memory types may not apply to this one.
+            specs = {k: v for k, v in specs.items() if k not in ("ram_gb", "storage_gb", "ram_type", "storage_type")}
+        self.store.fill_specs(pid, specs, found["url"])
+        return len(self.store.raw(pid)["specs"]) - len(have)
+
     def edit(self, data):
         """Fill in specs by hand. null puts a spec back to 'not confirmed'."""
         p = self.phone(data)
@@ -299,7 +401,7 @@ class Api:
             url = clean_text(data.get("url"), "Link", 600, True)
             shop = fetchers.shop_for(url)
             if not shop:
-                raise BadRequest("Use an https link from Amazon.in, Flipkart or Smartprix")
+                raise BadRequest("Use an https link from Amazon.in, Flipkart, 91mobiles or Smartprix")
             if self.store.q("SELECT 1 FROM offers WHERE phone_id=? AND url=?", p["id"], url):
                 raise BadRequest("That link is already added")
             oid = self.store.x("INSERT INTO offers(phone_id,shop,url) VALUES(?,?,?)", p["id"], shop, url).lastrowid
@@ -327,7 +429,7 @@ class Api:
         return {}
 
 
-POSTS = ("check", "add", "edit", "offer", "remove", "seen", "dismiss")
+POSTS = ("check", "import", "add", "edit", "offer", "remove", "seen", "dismiss")
 
 
 def make_server(api, port, host="127.0.0.1"):
@@ -373,12 +475,12 @@ def make_server(api, port, host="127.0.0.1"):
                 size = int(self.headers.get("Content-Length") or 0)
                 if action not in POSTS:
                     return self.reply(404, {"error": "Not found"})
-                if not 0 <= size <= 50000:
+                if not 0 <= size <= (MAX_IMPORT * 4 if action == "import" else 50000):
                     raise BadRequest("Request too large")
                 data = json.loads(self.rfile.read(size) or b"{}")
                 if not isinstance(data, dict):
                     raise BadRequest("Send a JSON object")
-                self.reply(200, getattr(api, action)(data))
+                self.reply(200, (api.import_page if action == "import" else getattr(api, action))(data))
             except (BadRequest, ValueError) as e:
                 self.reply(400, {"error": str(e)})
             except Exception as e:

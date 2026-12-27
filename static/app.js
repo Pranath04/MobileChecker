@@ -63,9 +63,13 @@ async function api(path, data) {
 }
 let toastTimer;
 function toast(text) {
-  $("toast").textContent = text;
+  const box = $("toast");
+  box.textContent = text;
+  // Showing it again as a popover lifts it above an open details window.
+  if (box.matches(":popover-open")) box.hidePopover();
+  box.showPopover();
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000);
+  toastTimer = setTimeout(() => { box.hidePopover(); box.textContent = ""; }, Math.max(5000, text.length * 70));
 }
 /** Run an action, refresh the page data, and say what went wrong if it failed. */
 async function act(work, done) {
@@ -161,7 +165,7 @@ const VIEWS = {
       : el("section", {}, el("div", { class: "empty" }, el("h2", {}, "No phone passes every rule right now"),
         near.length ? el("p", {}, `Closest: ${near.map((p) => `${p.name}, ${exact(p.over)} over budget`).join("; ")}. Everything else about ${near.length === 1 ? "it" : "them"} passes.`) : null,
         near.length ? el("div", {}, el("button", { class: "btn", onclick: () => go("watch") }, "Open the watch list")) : null));
-    return [first,
+    return [first, importBlock(),
       maybe.length ? block("Could match, needs checking", "Nothing fails, but some specs or the stock are not confirmed.", grid(maybe)) : null,
       out.length ? block("Ruled out", "Checked and rejected, with the reason.", compactList(out)) : null,
       searched(), addForm()];
@@ -220,6 +224,49 @@ function searched() {
   return block("Phones the search ruled out", "Phones from the brands you accept, ₹20,000 to ₹45,000, checked against your rules.", ...searchNote(),
     out.length ? el("details", {}, el("summary", {}, `Show ${count(out.length, "phone")} and why`), findList(out)) : null);
 }
+let importDraft = { url: "", blocked: "" };
+function importForm() {
+  const field = (label, input) => el("label", { class: "field" }, label, input);
+  const url = el("input", { name: "url", value: importDraft.url, placeholder: "Paste the link or the shared message", autocomplete: "off", "aria-label": "Phone page link" });
+  const open = !!importDraft.blocked;
+  const link = importDraft.url.match(/https:\/\/[^\s]+/)?.[0];
+  const form = el("form", { class: "card", onsubmit: async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form)), button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    button.textContent = "Reading the page…";
+    try {
+      const out = await api("import", { url: d.url || null, text: d.text || null, name: d.name || null });
+      if (out.blocked) {
+        importDraft = { url: d.url, blocked: out.blocked };
+        form.replaceWith(importForm());
+        return;
+      }
+      importDraft = { url: "", blocked: "" };
+      S = await api("state");
+      render();
+      openPhone(out.id);
+      const kept = out.differs.map((k) => SPECS[k][0].replace(/ \(.*/, "")).join(", ");
+      toast(`${out.is_new ? "Added" : "Updated"} ${out.name}: ${count(out.added, "new spec")}.` + (kept ? ` The page disagrees on ${kept}. Your existing values were kept.` : ""));
+    } catch (err) {
+      toast(err.message);
+      button.disabled = false;
+      button.textContent = "Import";
+    }
+  } },
+  field("Link from Amazon, Flipkart or 91mobiles", url),
+  open ? el("p", { class: "warn", role: "alert" }, `This page could not be read automatically. ${importDraft.blocked}. You can paste its text instead.`) : null,
+  el("details", { open }, el("summary", {}, "Paste the page text instead"),
+    el("ol", { class: "steps" },
+      el("li", {}, link ? el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Open the phone's page") : "Open the phone's page in your browser", " and scroll to its full specifications."),
+      el("li", {}, "Press and hold any text, choose Select all, then Copy."),
+      el("li", {}, "Paste it below.")),
+    field("Page text", el("textarea", { name: "text", rows: 5, maxlength: 600000 })),
+    field("Phone name, only if it cannot be read", el("input", { name: "name", maxlength: 80, autocomplete: "off" }))),
+  el("div", {}, el("button", { class: "btn primary", type: "submit" }, "Import")));
+  return form;
+}
+const importBlock = () => block("Import a phone", "Reads the specs, and the price where the page is clear about the variant, then checks every rule.", importForm());
 function addForm(list = "track") {
   const form = el("form", { class: "card", onsubmit: async (e) => {
     e.preventDefault();
@@ -231,7 +278,7 @@ function addForm(list = "track") {
     el("label", {}, "Phone name, brand first", el("input", { name: "name", required: true, maxlength: 80, autocomplete: "off" })),
     el("label", {}, "List", select("list", [["track", "Check for buying"], ["watch", "Watch list"], ["upcoming", "Upcoming"]], list))),
   el("div", {}, el("button", { class: "btn" }, "Add phone")));
-  return block("Add a phone", null, form);
+  return block("Add a phone by name", null, form);
 }
 function select(name, options, value) {
   return el("select", { name }, options.map(([v, text]) => el("option", { value: v, selected: v === value }, text)));
@@ -452,7 +499,9 @@ $("check").addEventListener("click", async () => {
 });
 async function refresh() {
   // Leave the page alone while something is open or being typed.
-  if (document.hidden || $("dialog").open || document.activeElement?.matches("input,select")) return;
+  if (document.hidden || $("dialog").open || document.activeElement?.matches("input,select,textarea")) return;
+  // Do not wipe a form someone has started filling in.
+  if ([...document.querySelectorAll("main input:not([type=checkbox]), main textarea")].some((f) => f.value)) return;
   try {
     const was = S?.checking;
     S = await api("state");

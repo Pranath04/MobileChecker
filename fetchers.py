@@ -13,7 +13,9 @@ from urllib.parse import urljoin, urlsplit
 
 import rules
 
-SHOPS = {"amazon.in": "Amazon", "flipkart.com": "Flipkart", "smartprix.com": "Smartprix"}
+SHOPS = {"amazon.in": "Amazon", "flipkart.com": "Flipkart", "smartprix.com": "Smartprix", "91mobiles.com": "91mobiles"}
+SHORT_LINKS = ("amzn.in", "amzn.to")  # what the Amazon app shares
+NEWS_HOST = "gsmarena.com"
 UA = "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36"
 DESKTOP_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36"
 MAX_BYTES = 6_000_000
@@ -31,14 +33,45 @@ def shop_for(url):
     return next((name for dom, name in SHOPS.items() if host == dom or host.endswith("." + dom)), None)
 
 
-def get(url, timeout=25):
+def is_short_link(url):
+    parts = urlsplit(url)
+    return parts.scheme == "https" and (parts.hostname or "").lower() in SHORT_LINKS
+
+
+def _known(url):
+    host = (urlsplit(url).hostname or "").lower()
+    return bool(shop_for(url)) or is_short_link(url) or (url.startswith("https://") and (host == NEWS_HOST or host.endswith("." + NEWS_HOST)))
+
+
+class _StayOnKnownSites(urllib.request.HTTPRedirectHandler):
+    """A pasted link may redirect, but only to a site we already use."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        newurl = re.sub(r"^http:", "https:", newurl)
+        if not _known(newurl):
+            raise FetchError("The link leads to a site that is not supported")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_opener = urllib.request.build_opener(_StayOnKnownSites)
+
+
+def get(url):
+    return fetch(url)[1]
+
+
+def fetch(url, timeout=25):
+    """(final address, page text)"""
+    if not _known(url):
+        raise FetchError("That site is not supported")
     # GSMArena sends phone browsers to another address, so ask it for the desktop page.
     agent = DESKTOP_UA if "gsmarena.com" in url else UA
     req = urllib.request.Request(url, headers={
         "User-Agent": agent, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-IN,en;q=0.9", "Accept-Encoding": "gzip"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
+        with _opener.open(req, timeout=timeout) as res:
+            final = res.geturl()
             body = res.read(MAX_BYTES)
             if res.headers.get("Content-Encoding") == "gzip":
                 body = gzip.decompress(body)
@@ -49,7 +82,7 @@ def get(url, timeout=25):
     text = body.decode("utf-8", "replace")
     if re.search(r"api-services-support@amazon|/errors/validateCaptcha|<title>\s*(Robot Check|Just a moment)", text, re.I):
         raise FetchError("The site asked for a robot check")
-    return text
+    return final, text
 
 
 def rupees(text):
@@ -133,6 +166,19 @@ def read_schema(page):
     raise FetchError("No product found on the page")
 
 
+def battery_type(text):
+    if re.search(r"\bsi/?c\b|silicon", text, re.I):
+        return "Silicon-carbon"
+    return "Lithium-ion" if re.search(r"\bli-?\s?(ion|po)|lithium", text, re.I) else None
+
+
+def wifi_version(text):
+    """Many pages list only older Wi-Fi bands, so only an explicit version counts."""
+    versions = [int(v) for v in re.findall(r"Wi-?Fi\s*([4-8])\b(?!\s*GHz|\.)", text, re.I)]
+    versions += [7] if re.search(r"(802\.11\s?|/)be\b", text) else [6] if re.search(r"(802\.11\s?|/)ax\b", text) else []
+    return max(versions, default=None)
+
+
 def spec_table(page):
     """The full spec table on a Smartprix page as {"Group/Title": (text, icon)}; icon is True, False or None."""
     out = {}
@@ -176,8 +222,7 @@ def read_specs(page):
     specs["ram_type"] = ram.group(0).upper() if ram else None
     ufs = rules.ufs_version(cell("Storage Type")[0])
     specs["storage_type"] = f"UFS {ufs}" if ufs else None
-    battery = (cell("Type", "Battery")[0] + " " + cell("Size", "Battery")[0]).lower()
-    specs["battery_type"] = "Silicon-carbon" if re.search(r"si/?c|silicon", battery) else "Lithium-ion" if re.search(r"li-?(ion|po)|lithium", battery) else None
+    specs["battery_type"] = battery_type(cell("Type", "Battery")[0] + " " + cell("Size", "Battery")[0])
     panel = cell("Type", "Display")[0]
     specs["display_type"] = "AMOLED" if "AMOLED" in panel.upper() else "LCD" if "LCD" in panel.upper() else None
     curved = flag(cell("Curved Display"))
@@ -199,11 +244,7 @@ def read_specs(page):
     # updated since, so anything under 16 stays "not confirmed" instead of failing.
     android = num(r"v(\d+)", cell("OS")[0])
     specs["android"] = android if android and android >= 16 else None
-    # Many pages list only older Wi-Fi bands, so only an explicit version counts.
-    wifi = cell("Wifi Version")[0]
-    versions = [int(v) for v in re.findall(r"Wi-?Fi\s*([4-8])\b(?!\s*GHz|\.)", wifi, re.I)]
-    versions += [7] if re.search(r"(802\.11|/)\s*be\b", wifi) else [6] if re.search(r"(802\.11|/)\s*ax\b", wifi) else []
-    specs["wifi"] = max(versions, default=None)
+    specs["wifi"] = wifi_version(cell("Wifi Version")[0])
     bt = re.search(r"v(\d+(?:\.\d+)?)", cell("Bluetooth")[0])
     specs["bluetooth"] = bt.group(1) if bt else None
     ip = re.findall(r"IP[0-9X]{2}K?", cell("IP Rating")[0].upper())
@@ -228,7 +269,7 @@ def read_variants(page, base):
 def read_offer(url, ram=None, storage=None):
     shop = shop_for(url)
     if not shop:
-        raise FetchError("Only Amazon.in, Flipkart and Smartprix links are supported")
+        raise FetchError("Only Amazon.in, Flipkart, 91mobiles and Smartprix links are supported")
     page = get(url)
     offer = read_amazon(page) if shop == "Amazon" else read_schema(page)
     if shop == "Smartprix":

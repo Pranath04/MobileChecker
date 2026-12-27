@@ -27,11 +27,24 @@ Open **http://localhost:5000** in the phone's browser. Stop it with Ctrl+C.
 
 Every rule is pass, fail or **not confirmed**. A missing spec is never guessed. Each spec links to where it came from, and you can correct it under Details, Edit specs.
 
+## Import a phone
+
+On the Buy tab, paste a link from **Amazon, Flipkart or 91mobiles**. The whole message from an app's Share button works too.
+
+| Site | What a link gives |
+|---|---|
+| Flipkart | Price, stock and about 10 specs |
+| Amazon | Price, stock, RAM, storage, and the processor and battery if they are in the title |
+| 91mobiles | It usually refuses automatic visits, so paste the page text instead |
+
+If a page cannot be read, the form asks for its text: open the page, Select all, Copy, then paste. Pasted text gives specs only, so add the price under Details. Remaining gaps are filled from Smartprix when the search already knows the phone. Specs you already have are never overwritten.
+
 ## Where the data comes from
 
 | Source | Used for |
 |---|---|
-| Amazon.in, Flipkart | Price and stock of linked phones |
+| Amazon.in, Flipkart | Price and stock of linked phones, and imports |
+| 91mobiles | Imports only. It is never visited in the background |
 | Smartprix | Finding new phones, their specs, price and stock |
 | GSMArena | Launch news |
 
