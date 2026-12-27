@@ -57,7 +57,7 @@ def slug(name):
 class Checker:
     """Checks prices and looks for new phones, one request at a time."""
 
-    def __init__(self, store, pause=3):
+    def __init__(self, store, pause=2):
         self.store, self.pause = store, pause
         self.busy = threading.Lock()
         self.progress = ""
@@ -90,7 +90,7 @@ class Checker:
         notify(alerts)
         return {"checked": done, "failed": failed, "alerts": len(alerts)}
 
-    def discover(self, force=False):
+    def discover(self):
         """Read the price lists of every accepted brand and check each new phone against the rules."""
         errors, listed = [], {}
 
@@ -107,9 +107,7 @@ class Checker:
                 errors.append(f"{urlsplit(url).path}: {e}")
 
         tracked = {fetchers.family(p["name"]) for p in self.store.q("SELECT name FROM phones")}
-        # Prices move, so phones ruled out earlier get another look after a few days.
-        fresh = (now() - timedelta(days=CONFIG["recheck_days"])).isoformat()
-        done = {f["key"] for f in self.store.q("SELECT key,at,dismissed FROM finds") if f["dismissed"] or (f["at"] > fresh and not force)}
+        done = {f["key"] for f in self.store.q("SELECT * FROM finds") if f["dismissed"] or not self.look_again(f)}
         todo = [(k, *v) for k, v in listed.items() if k not in tracked and k not in done]
         added = 0
         for i, (key, name, url) in enumerate(todo):
@@ -128,6 +126,13 @@ class Checker:
         self.store.meta("discovered_at", now().isoformat(timespec="seconds"))
         self.store.meta("discover_error", "; ".join(errors[:3]) + (f" and {len(errors) - 3} more" if len(errors) > 3 else "") if errors else "-")
         return {"found": added, "examined": len(todo), "errors": errors}
+
+    @staticmethod
+    def look_again(find):
+        """Price and stock change often. A curved screen or a small battery does not."""
+        fixed = any(r["key"] not in ("price", "stock") for r in json.loads(find["reasons"]))
+        days = CONFIG["recheck_fixed_days"] if fixed and find["kind"] == "rejected" else CONFIG["recheck_days"]
+        return parse_time(find["at"]) < now() - timedelta(days=days)
 
     def examine(self, key, name, got):
         """File one phone from the price lists. Returns 1 when it is worth tracking."""

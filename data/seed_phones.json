@@ -246,7 +246,7 @@
     "source": "Your spec file (27 Dec 2026)"
    },
    "processor": {
-    "value": "Snapdragon 8s Gen 4 (expected)",
+    "value": "Snapdragon 8s Gen 4",
     "source": "https://www.91mobiles.com/hub/iqoo-16s-price-india-under-rs-70000-confirmed/"
    },
    "battery_mah": {
@@ -258,7 +258,15 @@
     "source": "https://www.digit.in/news/mobile-phones/iqoo-16s-india-launch-confirmed-check-price-battery-camera-and-other-expected-specs-here.html"
    }
   },
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/iqoo-16s-ppd1b37ujqq3",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [],
   "launch": {
    "date": "2027-01-07",
@@ -275,7 +283,15 @@
   "brand": "Oppo",
   "list": "upcoming",
   "specs": {},
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/oppo-reno-17-5g-ppd1oj3yz7az",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [],
   "launch": {
    "date": "2027-01-07",
@@ -329,7 +345,15 @@
     "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
    }
   },
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/oppo-k15-pro-ppd1cyvnjyd2",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [],
   "launch": {
    "date": null,
@@ -519,6 +543,13 @@
     "price": 44999,
     "in_stock": null,
     "checked_at": "2026-12-27"
+   },
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/iqoo-z11-5g-8gb-ram-256gb-ppd18tq8sfa8",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
    }
   ],
   "history": [
@@ -560,7 +591,15 @@
     "source": "https://telecomtalk.info/vivo-t5-5g-launched-in-india-price/1011505/"
    }
   },
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/vivo-t5-5g-8gb-ram-256gb-ppd1kprgy0s7",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [
    {
     "at": "2026-09-09",
@@ -616,7 +655,15 @@
     "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
    }
   },
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/iqoo-15r-ppd19cy9qdq2",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [
    {
     "at": "2026-02-24",
@@ -628,7 +675,7 @@
    "price": 61999,
    "source": "https://www.91mobiles.com/hub/iqoo-15r-price-hike-india-rs-10000/amp/"
   },
-  "note": "Reported at ₹61,999 after price rises."
+  "note": null
  },
  {
   "id": "vivo-v70-fe",
@@ -673,8 +720,16 @@
     "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
    }
   },
-  "offers": [],
+  "offers": [
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/vivo-v70-fe-5g-8gb-ram-256gb-ppd1mgg9qozu",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
   "history": [],
-  "note": "8 GB / 128 GB is now ₹44,999, so the 256 GB variant probably costs more than the budget."
+  "note": null
  }
 ]

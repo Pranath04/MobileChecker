@@ -154,9 +154,10 @@ class Store:
                key, name, url, kind, now().isoformat(timespec="seconds"), price, json.dumps(list(reasons), ensure_ascii=False))
 
     def fill_specs(self, phone_id, specs, source):
-        """Add specs we did not have. Never overwrites one that is already confirmed."""
+        """Add specs we did not have, and refresh ones that came from this same page.
+        Specs from anywhere else, including your own edits, are left alone."""
         p = self.raw(phone_id)
-        new = {k: {"value": v, "source": source} for k, v in specs.items() if k not in p["specs"]}
+        new = {k: {"value": v, "source": source} for k, v in specs.items() if p["specs"].get(k, {"source": source})["source"] == source}
         if new:
             p["specs"].update(new)
             self.save_phone(p)

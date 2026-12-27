@@ -3,6 +3,7 @@
   "sale_check_hours": 3,
   "discovery_hours": 24,
   "recheck_days": 3,
+  "recheck_fixed_days": 30,
   "stock_stale_hours": 72,
   "sales": [
     {"name": "New Year sales", "start": "2027-01-01", "end": "2027-01-06", "status": "Reported, not announced"},

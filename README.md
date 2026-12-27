@@ -13,6 +13,7 @@ python app.py
 
 Open **http://localhost:5000** in the phone's browser. Stop it with Ctrl+C.
 
+- The first search reads about 280 phones slowly, so it takes around 15 minutes. You can use the site meanwhile. Later searches are much shorter.
 - Prices are only checked while it is running. To keep it going in the background, run `termux-wake-lock` first.
 - For phone notifications, install the Termux:API app and run `pkg install termux-api`. Without it, alerts still show on the Alerts tab.
 

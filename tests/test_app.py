@@ -47,6 +47,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(max(parts, key=lambda p: p["max"])["label"], "AnTuTu")
         self.assertEqual(sum(p["max"] for p in parts), 100)
 
+    def test_sony_sensor_names(self):
+        for name in ("Sony IMX882", "IMX890", "LYT-700", "Sony LYTIA-600"):
+            self.assertEqual(verdict(main_sensor=name), "match", name)
+        for name in ("OmniVision OV50D40", "Samsung HP5", "OV50E"):
+            self.assertEqual(verdict(main_sensor=name), "reject", name)
+
     def test_water_rating(self):
         self.assertEqual(rules.water_digit("IP66 / IP68 / IP69K"), 9)
 
@@ -99,6 +105,11 @@ class Prices(unittest.TestCase):
         self.assertEqual(c.examine("vivocurve", "vivo Curve", {**got, "specs": {**GOOD, "display_shape": "Curved"}}), 0)
         self.assertEqual(c.examine("vivosoon", "vivo Soon", {**got, "preorder": True}), 0)
         self.assertEqual({f["key"]: f["kind"] for f in self.s.q("SELECT * FROM finds")}, {"vivocurve": "rejected", "vivosoon": "upcoming"})
+
+    def test_hardware_fails_are_rechecked_rarely(self):
+        old = (now() - timedelta(days=5)).isoformat()
+        look = lambda key, kind="rejected": app.Checker.look_again({"at": old, "kind": kind, "reasons": json.dumps([{"key": key}])})
+        self.assertEqual((look("price"), look("display_shape"), look("display_shape", "upcoming")), (True, False, True))
 
     def test_confirmed_specs_are_not_overwritten(self):
         self.s.fill_specs("vivo-t5-pro", {"display_shape": "Curved", "nfc": False}, "https://x")
@@ -160,6 +171,15 @@ class Pages(unittest.TestCase):
             self.assertEqual(fetchers.read_offer("https://www.flipkart.com/x", 12, 256)["price"], 40000)
         finally:
             fetchers.get = real
+
+    def test_guessed_launch_price_is_not_a_price(self):
+        page = '<script type="application/ld+json">{"@type":"Product","name":"iQOO 16s","offers":{"price":44000,"availability":"http://schema.org/PreOrder"}}</script>'
+        real, fetchers.get = fetchers.get, lambda url: page
+        try:
+            got = fetchers.read_offer("https://www.smartprix.com/mobiles/x", 8, 256)
+        finally:
+            fetchers.get = real
+        self.assertEqual((got["price"], got["in_stock"]), (None, None))
 
     def test_shop_links(self):
         self.assertEqual(fetchers.shop_for("https://www.amazon.in/dp/X"), "Amazon")

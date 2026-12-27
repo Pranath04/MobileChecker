@@ -128,7 +128,7 @@ def read_schema(page):
         avail = str(offers.get("availability") or "").lower()
         stock = True if "instock" in avail or "limitedavailability" in avail else \
             False if "outofstock" in avail or "soldout" in avail or "discontinued" in avail else None
-        return {"title": html.unescape(str(node.get("name") or "")),
+        return {"title": html.unescape(str(node.get("name") or "")), "preorder": "preorder" in avail,
                 "price": rupees(offers.get("price") or offers.get("lowPrice")), "in_stock": stock}
     raise FetchError("No product found on the page")
 
@@ -185,13 +185,13 @@ def read_specs(page):
 
     # Only the first camera listed is the main one; other cameras must not stand in for it.
     main = re.split(r"(?<!^)(?=\b\d+ MP ƒ)", cell("Rear Camera")[0])[0]
-    named = re.search(r"Sensor: ([^,]+)", main)
+    named = re.search(r"Sensor: ([^,]+?)(?=,| Megapixels| Sensor Size| Dual-axis|$)", main)
     sensor = named.group(1) if named else re.split(r"[,;/+&]", cell("Camera Sensor")[0])[0]
     specs["main_sensor"] = sensor.replace("CMOS", "").strip() if re.search(r"[A-Za-z]{2}", sensor) else None
     ois = flag(cell("OIS"))
     specs["ois"] = True if ois or re.search(r"Optical Image Stabili[sz]ation: Yes|\bOIS\b", main) else ois
     front = cell("Front Camera")[0]
-    named = re.search(r"Sensor: ([^,]+)", front)
+    named = re.search(r"Sensor: ([^,]+?)(?=,| Megapixels| Sensor Size| Dual-axis|$)", front)
     specs["front_sensor"] = named.group(1).replace("CMOS", "").strip() if named else None
     specs["front_af"] = True if re.search(r"Auto-?focus: Yes", front, re.I) else None
 
@@ -239,6 +239,9 @@ def read_offer(url, ram=None, storage=None):
         # Flipkart puts the RAM only in the page title, so read both.
         a, b = variant_in(offer["title"]), variant_in(strip_tags(tab.group(1)) if tab else "")
         got = a[0] or b[0], a[1] or b[1]
+    if offer.get("preorder"):
+        # Before launch the page shows a guessed price. Keep the specs, but never treat that as a real price.
+        return {**offer, "price": None, "in_stock": None}
     # The price must belong to the same variant the rules are checked against.
     if (ram and got[0] != ram) or (storage and got[1] != storage):
         shown = " / ".join(f"{n} GB" if n else "unknown" for n in got)
@@ -295,7 +298,6 @@ def read_candidate(url, pause=lambda: None):
             # Variant pages are often thinner, so keep what the main page already said.
             specs = {**specs, **read_specs(page)}
     offer = read_schema(page)
-    offer["preorder"] = "schema.org/PreOrder" in page
     return {**offer, "specs": specs, "url": url}
 
 

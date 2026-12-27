@@ -24,6 +24,11 @@ BRAND_NOTES = {
 RAM_TYPES = ("LPDDR4X", "LPDDR5", "LPDDR5X")
 
 
+def is_sony(sensor):
+    """IMX and LYT/LYTIA are Sony's own sensor names, and pages often drop the word Sony."""
+    return bool(re.search(r"\bsony\b|\bimx\s?\d|\blyt", sensor or "", re.I))
+
+
 def ip_ratings(text):
     """'IP68 / IP69K' -> [(6, 8), (6, 9)]. An X digit means untested (-1)."""
     out = []
@@ -74,7 +79,7 @@ def check(specs, price, stock):
     rule("charging_w", "Fast charging", "Any wattage", s.get("charging_w"), lambda v: v > 10)
     rule("display_type", "Display type", "AMOLED", s.get("display_type"), lambda v: "AMOLED" in str(v).upper())
     rule("display_shape", "Display shape", "Flat", s.get("display_shape"), one_of("Flat"))
-    rule("main_sensor", "Main camera", "Sony sensor", s.get("main_sensor"), lambda v: "sony" in str(v).lower())
+    rule("main_sensor", "Main camera", "Sony sensor", s.get("main_sensor"), is_sony)
     rule("ois", "Main camera OIS", "Yes", s.get("ois"), lambda v: v is True)
     rule("android", "Android version", "16 or newer", s.get("android"), lambda v: v >= 16)
     rule("os_updates", "OS updates", "3 years or more", s.get("os_updates"), lambda v: v >= 3)
@@ -121,7 +126,7 @@ def score(brand, s):
     body = (s.get("body") or "").upper()
     add("Body toughness", 4 if "810H" in body else 2.5 if "810G" in body else 0, 4, s.get("body") or nc)
     front = s.get("front_sensor")
-    add("Front camera", 3 if "sony" in (front or "").lower() else 0, 3, front or nc)
+    add("Front camera", 3 if is_sony(front) else 0, 3, front or nc)
     v = bt_version(s.get("bluetooth"))
     add("Bluetooth 6.0", 2 if v and v >= (6, 0) else 0, 2, s.get("bluetooth") or nc)
 
