@@ -1,0 +1,680 @@
+[
+ {
+  "id": "oneplus-nord-6",
+  "name": "OnePlus Nord 6",
+  "brand": "OnePlus",
+  "list": "watch",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "antutu": {
+    "value": 2366913,
+    "source": "https://www.91mobiles.com/oneplus-nord-6-price-in-india?ty=benchmark-scores"
+   },
+   "processor": {
+    "value": "Snapdragon 8s Gen 4",
+    "source": "https://www.91mobiles.com/oneplus-nord-6-price-in-india?ty=benchmark-scores"
+   },
+   "ram_type": {
+    "value": "LPDDR5X",
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "storage_type": {
+    "value": "UFS 4.1",
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "battery_mah": {
+    "value": 9000,
+    "source": "https://www.digit.in/news/mobile-phones/oneplus-nord-6-with-9000-mah-battery-launched-in-india-check-price-and-specs.html"
+   },
+   "battery_type": {
+    "value": "Silicon-carbon",
+    "source": "https://phoneranked.com/phones/oneplus/nord-6/"
+   },
+   "charging_w": {
+    "value": 80,
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "display_shape": {
+    "value": "Flat",
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "main_sensor": {
+    "value": "Sony LYT-600",
+    "source": "https://nanoreview.net/en/phone/oneplus-nord-6"
+   },
+   "ois": {
+    "value": true,
+    "source": "https://m.gsmarena.com/oneplus_nord_6_5g-14558.php"
+   },
+   "android": {
+    "value": 16,
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "os_updates": {
+    "value": 4,
+    "source": "https://phoneranked.com/phones/oneplus/nord-6/"
+   },
+   "ip": {
+    "value": "IP66 / IP68 / IP69 / IP69K",
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "wifi": {
+    "value": 7,
+    "source": "https://www.91mobiles.com/oneplus-nord-6-price-in-india"
+   },
+   "bluetooth": {
+    "value": "6.0",
+    "source": "https://www.91mobiles.com/oneplus-nord-6-price-in-india"
+   },
+   "glass": {
+    "value": "Crystal Guard",
+    "source": "https://www.oneplus.com/global/nord-6/specs"
+   },
+   "body": {
+    "value": "MIL-STD-810H",
+    "source": "https://mobihunt.io/phones/oneplus-nord-6"
+   },
+   "nfc": {
+    "value": true,
+    "source": "https://www.91mobiles.com/oneplus-nord-6-price-in-india"
+   }
+  },
+  "offers": [
+   {
+    "shop": "Amazon",
+    "url": "https://www.amazon.in/dp/B0GRB3FBBB",
+    "price": 46999,
+    "in_stock": true,
+    "checked_at": "2026-12-27"
+   },
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/oneplus-nord-6-ppd1jshp0otr",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
+  "history": [
+   {
+    "at": "2026-04-07",
+    "price": 38999,
+    "source": "Launch price"
+   },
+   {
+    "at": "2026-12-27",
+    "price": 46999,
+    "source": "Your spec file (27 Dec 2026)"
+   }
+  ]
+ },
+ {
+  "id": "vivo-t5-pro",
+  "name": "vivo T5 Pro",
+  "brand": "vivo",
+  "list": "watch",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "antutu": {
+    "value": 1167242,
+    "source": "https://www.91mobiles.com/vivo-t5-pro-price-in-india?ty=benchmark-scores"
+   },
+   "processor": {
+    "value": "Snapdragon 7s Gen 4",
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "ram_type": {
+    "value": "LPDDR4X",
+    "source": "https://www.91mobiles.com/vivo-t5-pro-price-in-india?ty=benchmark-scores"
+   },
+   "storage_type": {
+    "value": "UFS 3.1",
+    "source": "https://www.91mobiles.com/vivo-t5-pro-price-in-india?ty=benchmark-scores"
+   },
+   "battery_mah": {
+    "value": 9020,
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "charging_w": {
+    "value": 90,
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "display_shape": {
+    "value": "Flat",
+    "source": "https://www.gizmochina.com/2026/04/15/vivo-t5-pro-launches-with-9020mah-battery-5000nits-oled-display/"
+   },
+   "main_sensor": {
+    "value": "Sony IMX882",
+    "source": "https://www.gizmochina.com/2026/04/15/vivo-t5-pro-launches-with-9020mah-battery-5000nits-oled-display/"
+   },
+   "ois": {
+    "value": true,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "android": {
+    "value": 16,
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "os_updates": {
+    "value": 3,
+    "source": "https://www.gizmochina.com/2026/04/15/vivo-t5-pro-launches-with-9020mah-battery-5000nits-oled-display/"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://www.fonearena.com/blog/480028/vivo-t5-pro-5g-price-india-specifications.html"
+   },
+   "wifi": {
+    "value": 6,
+    "source": "https://www.gizmochina.com/2026/04/15/vivo-t5-pro-launches-with-9020mah-battery-5000nits-oled-display/"
+   },
+   "bluetooth": {
+    "value": "5.2",
+    "source": "https://www.gizmochina.com/2026/04/15/vivo-t5-pro-launches-with-9020mah-battery-5000nits-oled-display/"
+   },
+   "glass": {
+    "value": "Shield Glass",
+    "source": "https://gadgets.beebom.com/mobile/vivo-t5-pro"
+   },
+   "battery_type": {
+    "value": "Lithium-ion or silicon-carbon",
+    "source": "Your spec file (27 Dec 2026)"
+   }
+  },
+  "offers": [
+   {
+    "shop": "Flipkart",
+    "url": "https://www.flipkart.com/vivo-t5-pro-5g-cosmic-black-256-gb/p/itma21e2e09d4493?pid=MOBHM4FZRMHBQHP5",
+    "price": 46999,
+    "in_stock": true,
+    "checked_at": "2026-12-27"
+   },
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/vivo-t5-pro-5g-8gb-ram-256gb-ppd1pfsr3g92",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
+  "history": [
+   {
+    "at": "2026-04-15",
+    "price": 33999,
+    "source": "Launch price"
+   },
+   {
+    "at": "2026-12-27",
+    "price": 46999,
+    "source": "Your spec file (27 Dec 2026)"
+   }
+  ]
+ },
+ {
+  "id": "iqoo-16s",
+  "name": "iQOO 16s",
+  "brand": "iQOO",
+  "list": "watch",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "Your spec file (27 Dec 2026)"
+   },
+   "processor": {
+    "value": "Snapdragon 8s Gen 4 (expected)",
+    "source": "https://www.91mobiles.com/hub/iqoo-16s-price-india-under-rs-70000-confirmed/"
+   },
+   "battery_mah": {
+    "value": 7650,
+    "source": "https://www.gogi.in/iqoo-16s-india-launch.html"
+   },
+   "android": {
+    "value": 17,
+    "source": "https://www.digit.in/news/mobile-phones/iqoo-16s-india-launch-confirmed-check-price-battery-camera-and-other-expected-specs-here.html"
+   }
+  },
+  "offers": [],
+  "history": [],
+  "launch": {
+   "date": "2027-01-07",
+   "confirmed": true,
+   "price_low": 60000,
+   "price_high": 70000,
+   "source": "https://www.91mobiles.com/hub/iqoo-16s-price-india-under-rs-70000-confirmed/"
+  },
+  "note": "Needs a drop of ₹15,000 or more. Check all rules after launch."
+ },
+ {
+  "id": "oppo-reno-17",
+  "name": "Oppo Reno 17",
+  "brand": "Oppo",
+  "list": "upcoming",
+  "specs": {},
+  "offers": [],
+  "history": [],
+  "launch": {
+   "date": "2027-01-07",
+   "confirmed": false,
+   "price_low": 57000,
+   "price_high": 80000,
+   "source": "https://www.91mobiles.com/hub/oppo-reno-17-reno-17c-confirmed-launch-india-pre-reservation-opens/"
+  },
+  "note": "Leaked prices are all above the budget."
+ },
+ {
+  "id": "oppo-k15-pro",
+  "name": "Oppo K15 Pro",
+  "brand": "Oppo",
+  "list": "upcoming",
+  "specs": {
+   "processor": {
+    "value": "Dimensity 8500 Super",
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "battery_mah": {
+    "value": 7500,
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "charging_w": {
+    "value": 80,
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "display_shape": {
+    "value": "Flat",
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "ois": {
+    "value": true,
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   },
+   "ram_gb": {
+    "value": 12,
+    "source": "https://www.cashify.in/oppo-k15-pro-price-in-india"
+   }
+  },
+  "offers": [],
+  "history": [],
+  "launch": {
+   "date": null,
+   "confirmed": false,
+   "price_low": 39990,
+   "price_high": 42999,
+   "source": "https://www.smartprix.com/mobiles/oppo-k15-pro-ppd1cyvnjyd2"
+  },
+  "note": "On sale in China. No India launch date announced. Main sensor maker not confirmed."
+ },
+ {
+  "id": "realme-gt-7t",
+  "name": "Realme GT 7T",
+  "brand": "Realme",
+  "list": "track",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "processor": {
+    "value": "Dimensity 8400 Max",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "ram_type": {
+    "value": "LPDDR5X",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "storage_type": {
+    "value": "UFS 4.0",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "battery_mah": {
+    "value": 7000,
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "battery_type": {
+    "value": "Silicon-carbon",
+    "source": "https://www.mobolist.net/en/devices/realme-gt-7t"
+   },
+   "charging_w": {
+    "value": 120,
+    "source": "https://www.mobolist.net/en/devices/realme-gt-7t"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "main_sensor": {
+    "value": "Sony IMX896",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "ois": {
+    "value": true,
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "android": {
+    "value": 16,
+    "source": "https://www.androidupdatetracker.com/p/realme-gt-7t"
+   },
+   "os_updates": {
+    "value": 4,
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://gadgets.beebom.com/mobile/realme-gt-7t"
+   },
+   "wifi": {
+    "value": 6,
+    "source": "https://www.mobolist.net/en/devices/realme-gt-7t"
+   },
+   "bluetooth": {
+    "value": "6.0",
+    "source": "https://www.mobolist.net/en/devices/realme-gt-7t"
+   },
+   "glass": {
+    "value": "ArmorShell",
+    "source": "https://www.mobolist.net/en/devices/realme-gt-7t"
+   },
+   "display_shape": {
+    "value": "Curved",
+    "source": "https://www.smartprix.com/mobiles/realme-gt-7t-ppd16zc2nogs"
+   }
+  },
+  "offers": [
+   {
+    "shop": "Flipkart",
+    "url": "https://www.flipkart.com/a/p/itmDA26D662EE28E",
+    "price": 39999,
+    "in_stock": null,
+    "checked_at": "2026-12-22"
+   },
+   {
+    "shop": "Smartprix",
+    "url": "https://www.smartprix.com/mobiles/realme-gt-7t-ppd16zc2nogs",
+    "price": null,
+    "in_stock": null,
+    "checked_at": null
+   }
+  ],
+  "history": [
+   {
+    "at": "2025-05-27",
+    "price": 34999,
+    "source": "Launch price"
+   },
+   {
+    "at": "2026-12-22",
+    "price": 39999,
+    "source": "pricehistory.app"
+   }
+  ],
+  "note": "Only one source says whether the screen is curved. If you see that it is flat, change it under Edit specs. Launched with Android 15, updated to 16."
+ },
+ {
+  "id": "iqoo-z11",
+  "name": "iQOO Z11",
+  "brand": "iQOO",
+  "list": "track",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "antutu": {
+    "value": 1100000,
+    "source": "https://www.gogi.in/iqoo-z11-5g-review-is-the-segments-biggest-battery-worth-%E2%82%B935000.html"
+   },
+   "processor": {
+    "value": "Dimensity 7500 Turbo",
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "ram_type": {
+    "value": "LPDDR4X",
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "storage_type": {
+    "value": "UFS 3.1",
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "battery_mah": {
+    "value": 7050,
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "charging_w": {
+    "value": 44,
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "display_shape": {
+    "value": "Curved",
+    "source": "https://www.91mobiles.com/hub/iqoo-z11-launched-india-price-specifications/"
+   },
+   "main_sensor": {
+    "value": "Sony IMX882",
+    "source": "https://www.techietimelines.com/2026/08/iqoo-z11-price-in-india-specifications.html"
+   },
+   "ois": {
+    "value": true,
+    "source": "https://www.techietimelines.com/2026/08/iqoo-z11-price-in-india-specifications.html"
+   },
+   "android": {
+    "value": 16,
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://www.fonearena.com/blog/490007/iqoo-z11-price-india-specifications.html"
+   }
+  },
+  "offers": [
+   {
+    "shop": "Amazon",
+    "url": "https://www.amazon.in/dp/B0HCN495KN",
+    "price": 44999,
+    "in_stock": null,
+    "checked_at": "2026-12-27"
+   }
+  ],
+  "history": [
+   {
+    "at": "2026-12-27",
+    "price": 44999,
+    "source": "Amazon listing in web search"
+   }
+  ]
+ },
+ {
+  "id": "vivo-t5",
+  "name": "vivo T5",
+  "brand": "vivo",
+  "list": "track",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "https://www.digit.in/mobiles/vivo-t5-price-in-india.html"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://www.digit.in/mobiles/vivo-t5-price-in-india.html"
+   },
+   "processor": {
+    "value": "Dimensity 7500 Turbo",
+    "source": "https://gadgets.beebom.com/news/vivo-t5-5g-launched-in-india-key-specs-price-sale-date"
+   },
+   "battery_mah": {
+    "value": 7050,
+    "source": "https://gadgets.beebom.com/news/vivo-t5-5g-launched-in-india-key-specs-price-sale-date"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://telecomtalk.info/vivo-t5-5g-launched-in-india-price/1011505/"
+   },
+   "display_shape": {
+    "value": "Curved",
+    "source": "https://telecomtalk.info/vivo-t5-5g-launched-in-india-price/1011505/"
+   }
+  },
+  "offers": [],
+  "history": [
+   {
+    "at": "2026-09-09",
+    "price": 44999,
+    "source": "Launch price"
+   }
+  ]
+ },
+ {
+  "id": "iqoo-15r",
+  "name": "iQOO 15R",
+  "brand": "iQOO",
+  "list": "track",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "processor": {
+    "value": "Snapdragon 8 Gen 5",
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "ram_type": {
+    "value": "LPDDR5X",
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "storage_type": {
+    "value": "UFS 4.1",
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "battery_mah": {
+    "value": 7600,
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "charging_w": {
+    "value": 100,
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   },
+   "main_sensor": {
+    "value": "Sony LYT-700V",
+    "source": "https://www.croma.com/unboxed/iqoo-15r-launched-india-price-specifications"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://www.91mobiles.com/hub/iqoo-15r-launched-in-india-price-specifications-availability/"
+   }
+  },
+  "offers": [],
+  "history": [
+   {
+    "at": "2026-02-24",
+    "price": 44999,
+    "source": "Launch price"
+   }
+  ],
+  "last_price": {
+   "price": 61999,
+   "source": "https://www.91mobiles.com/hub/iqoo-15r-price-hike-india-rs-10000/amp/"
+  },
+  "note": "Reported at ₹61,999 after price rises."
+ },
+ {
+  "id": "vivo-v70-fe",
+  "name": "vivo V70 FE",
+  "brand": "vivo",
+  "list": "track",
+  "specs": {
+   "ram_gb": {
+    "value": 8,
+    "source": "https://www.91mobiles.com/hub/vivo-v70-fe-launch-in-india-price-specifications-availability/"
+   },
+   "storage_gb": {
+    "value": 256,
+    "source": "https://www.91mobiles.com/hub/vivo-v70-fe-launch-in-india-price-specifications-availability/"
+   },
+   "processor": {
+    "value": "Dimensity 7360 Turbo",
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   },
+   "battery_mah": {
+    "value": 7000,
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   },
+   "charging_w": {
+    "value": 90,
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   },
+   "display_type": {
+    "value": "AMOLED",
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   },
+   "display_shape": {
+    "value": "Flat",
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   },
+   "ois": {
+    "value": true,
+    "source": "https://shop.vivo.com/in/product/10343?skuId=19404"
+   },
+   "ip": {
+    "value": "IP68 / IP69",
+    "source": "https://www.croma.com/unboxed/vivo-v70-fe-launched-in-india"
+   }
+  },
+  "offers": [],
+  "history": [],
+  "note": "8 GB / 128 GB is now ₹44,999, so the 256 GB variant probably costs more than the budget."
+ }
+]
